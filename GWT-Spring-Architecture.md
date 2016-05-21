@@ -1,6 +1,6 @@
 # System Architecture
 
-[[https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/wiki/img/gwt_spring_architecture.png|alt=architecture]]
+[[https://github.com/ManfredTremmel/gwt-bean-validators-example/wiki/img/gwt_spring_architecture.png|alt=architecture]]
 
 ## Architecture of GWT/GWTP MVP on client and Spring MVC on the server side
 
