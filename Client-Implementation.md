@@ -29,12 +29,12 @@ In a lot of projects all views and presenters are grouped in packages, I don't t
 
 Input validation on client side is a big waist of time and error-prone to reimplement the same tests in java script you've already implemented on server side (never trust the client!). Using JSR-303 bean validation annotations in the Model makes it easy to validate on server- and client side. Let's take a look to the sepa bank account, the [model](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/src/main/java/de/knightsoftnet/validationexample/shared/models/SepaData.java) contains the validation annotations, the validation logic is implemented in the [BeanValidationEditorDriver](https://github.com/ManfredTremmel/gwt-bean-validators/blob/master/src/main/java/de/knightsoftnet/validators/client/editor/BeanValidationEditorDriver.java), to use it, simply take a look into the [view](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/src/main/java/de/knightsoftnet/validationexample/client/ui/page/sepa/SepaViewGwtImpl.java):
 
-The BeanValidationEditorDriver driver replaces the gwt Editor driver to bind model with input form:
+The BeanValidationEditorDriver driver replaces the gwt Editor driver to bind model with input form, declare a interface:
 
     interface Driver extends BeanValidationEditorDriver<SepaData, SepaViewGwtImpl> {
     }
 
-it's injected in constructor (or if you don't use gin, use GWT.create()) and you can give him a submit button, and a handler which is called, whenever the submit is sent and validation is ok. It also takes care you can submit the form using the return/enter key (you can disable this using "this.driver.setSubmitOnReturn(false);"):
+it's injected in constructor (or if you don't use gin, use GWT.create()) and you can give it a submit button, and a handler which is called, whenever the submit is sent and validation is ok. It also takes care you can submit the form using the return/enter key (you can disable this using "this.driver.setSubmitOnReturn(false);"). You also can advise the editor, when to validate data, default is a "on the fly" validation, when ever a character is inserted or value changes, with "this.driver.setCheckTime(CheckTimeEnum);" you can change this:
 
     @Inject
     public SepaViewGwtImpl(final Driver pdriver, final Binder puiBinder) {
@@ -115,3 +115,16 @@ as you can see, I use constants for path (and argument) names, to be sure, they 
             }
           });
     }
+
+### Security
+#### CSRF/XSRF protection
+
+The GWTP rest dispatcher makes it realy easy to add CSRF/XSRF protection, declare a [service module](https://github.com/ManfredTremmel/gwt-bean-validators-spring-gwtp/blob/master/src/main/java/de/knightsoftnet/validators/client/gin/ServiceModule.java) which installs a XSRF-TokenHeader and binds it to the security cookie. Install it in your [application gin configuration](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/src/main/java/de/knightsoftnet/validationexample/client/gin/ClientModule.java) and the dispatcher takes care to send the security header with each request.
+
+#### Login and protect webservices with spring security
+
+TODO
+
+#### Protect pages from success of non authorized users
+
+TODO
