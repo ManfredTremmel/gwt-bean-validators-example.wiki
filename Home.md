@@ -14,13 +14,15 @@
 
   All client side logic is implemented in the Presenter layer. There is now direct communication with gui elements, this is delegated to View. The communication with the server is done in thes Layer using gwtp rest dispatcher.
 
+More details you can find on the [Client-Implementation](https://github.com/ManfredTremmel/gwt-bean-validators-example/wiki/Client-Implementation) page.
+
 ### Shared part
 
 * Model
 
   The Model contains data and validation rules added as JSR-303 bean validation. It's used as exchange object between Client and Server using REST communication.
 
-### Shared part
+### Server part
 
 * Web Layer
 
@@ -34,3 +36,5 @@ It's only used at login implementation in the example, because we don't do anyth
 * Repository Layer
 
   Repository interfaces and their implementations. Part of this is the communication with the database.
+
+More details you can find on the [Server-Implementation](https://github.com/ManfredTremmel/gwt-bean-validators-example/wiki/Server-Implementation) page.
