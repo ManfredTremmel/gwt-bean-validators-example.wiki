@@ -123,8 +123,12 @@ The GWTP rest dispatcher makes it realy easy to add CSRF/XSRF protection, declar
 
 #### Login and protect webservices with spring security
 
-TODO
+The login is done on server side with Spring Security, but this doesn't matter on client side, it's simply a rest service call in the [LoginPresenter](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/src/main/java/de/knightsoftnet/validationexample/client/ui/page/login/LoginPresenter.java) which returns user data on success.
+The user data is saved in a [client side session](https://github.com/ManfredTremmel/gwtp-dynamic-navigation/blob/master/src/main/java/de/knightsoftnet/navigation/client/session/AbstractSession.java) and each time it changes a [ChangeUserEvent](https://github.com/ManfredTremmel/gwtp-dynamic-navigation/blob/master/src/main/java/de/knightsoftnet/navigation/client/event/ChangeUserEvent.java) is thrown to inform each component about this change.
+If you load the page, first thing what's done is [asking the server, if a session exists and loading user data if it dose](https://github.com/ManfredTremmel/gwt-bean-validators-spring-gwtp/blob/master/src/main/java/de/knightsoftnet/validators/client/GwtpSpringSession.java). So we can take up existing session and work on.
+But what happens when session times out? The services which are only accessable for authorized users are secured by Spring Security, they will not return data, they will end with http state 401 (unauthorized). The [AbstractRestCallback](https://github.com/ManfredTremmel/gwt-bean-validators-spring-gwtp/blob/master/src/main/java/de/knightsoftnet/validators/client/rest/helper/AbstractRestCallback.java) handles the state and starts a reload of the user data, as we don't have any user after session timout, the client side user data are also deleted and user is redirected to login page.
 
-#### Protect pages from success of non authorized users
+#### Protect pages from access of non authorized users
 
-TODO
+To protect pages from access of unauthorized users, the GWTP gatekeepers are used. This are simple classes which implement Gatekeeper interface which provides the method "boolean canReveal()" which has to return true if access is allowed and false if not. I've added the [LoggedInGatekeeper](https://github.com/ManfredTremmel/gwtp-dynamic-navigation/blob/master/src/main/java/de/knightsoftnet/navigation/client/gatekeepers/LoggedInGatekeeper.java) as default gatekeeper, each page without a annotated gatekeeper uses it and can only be accessed after log in.
+The same mechanism is used to hide and show navigation entries. The navigation entries are defined in [MyNavigationStructure](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/src/main/java/de/knightsoftnet/validationexample/client/ui/navigation/MyNavigationStructure.java) and each one is protected by a gatekeeper, which decides if a menu entry is shown to the user. The menu catches [ChangeUserEvent](https://github.com/ManfredTremmel/gwtp-dynamic-navigation/blob/master/src/main/java/de/knightsoftnet/navigation/client/event/ChangeUserEvent.java) and rebuilds the structure whenever user changes.
