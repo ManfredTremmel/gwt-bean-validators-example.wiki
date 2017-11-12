@@ -72,7 +72,7 @@ For the [sepa controller](https://github.com/ManfredTremmel/gwt-bean-validators-
     public class SepaController {
       @RequestMapping(method = RequestMethod.POST)
       @PermitAll
-      public Boolean checkSepa(@Valid @RequestBody final SepaData psepaData) {
+      public void checkSepa(@Valid @RequestBody final SepaData psepaData) {
         ...
       }
     }
@@ -82,7 +82,7 @@ a [interface](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob
     @Path(AppResourcePaths.SEPA)
     public interface SepaRestService {
       @POST
-      RestAction<Boolean> checkSepa(final SepaData psepaData);
+      RestAction<Void> checkSepa(final SepaData psepaData);
     }
 
 as you can see, I use constants for path (and argument) names, to be sure, they don't differ. The result is capsulated in a RestAction<> and javax.ws annotations are used instead of spring annotations, the rest is equal. To use the interface you can inject it and use with the rest dispatcher, as you can see in the [presenter](https://github.com/ManfredTremmel/gwt-bean-validators-example/blob/master/src/main/java/de/knightsoftnet/validationexample/client/ui/page/sepa/SepaPresenter.java):
@@ -102,19 +102,11 @@ as you can see, I use constants for path (and argument) names, to be sure, they 
     ...
     public final void tryToSend() {
       this.dispatcher.execute(this.sepaService.checkSepa(this.sepaData),
-          new AbstractRestCallback<SepaPresenter, SepaData, MyView, Boolean>(this.getView(),
-              this.sepaData, this.session) {
-
-            @Override
-            public void onSuccess(final Boolean presult) {
-              if (BooleanUtils.isTrue(presult)) {
-                this.view.showMessage(SepaPresenter.this.constants.messageSepaOk());
-              } else {
-                this.view.showMessage(SepaPresenter.this.constants.messageSepaError());
-              }
-            }
-          });
+          RestCallbackBuilder.build(this.getView(), this.sepaData, this.session,
+              presult -> this.getView().showMessage(this.constants.messageSepaOk())));
     }
+
+The RestCallbackBuilder creates a RestCallback with included error handling, the error messages are given to the view. Only the success path is handled by owr own, in this case a ok message is given to the view.
 
 ### Security
 #### CSRF/XSRF protection
